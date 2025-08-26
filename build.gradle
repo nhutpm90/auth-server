@@ -1,0 +1,114 @@
+buildscript {
+	project.ext {
+        springBootVersion = '1.5.9.RELEASE'
+		springCloudVersion = '1.4.0.RELEASE'
+		springCloudStarterVersion = '1.2.2.RELEASE'
+		mysqlVersion = '6.0.6'
+		zxingVersion = '3.3.0'
+		googleMapVersion = '0.2.6'
+		googleSqlCloudVersion = '1.0.5'
+		googleStorageVersion = 'v1-rev120-1.23.0'
+		googleDriveVersion = 'v2-rev298-1.23.0'
+		googleAuthClientVersion = '1.23.0'
+		ioCommonVersion = '2.6'
+		googleCloudStorageVersion = '1.17.0'		
+    }
+    repositories {
+        mavenCentral()
+        jcenter()
+    }
+    
+    dependencies {
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:${project.springBootVersion}"
+        classpath 'se.transmode.gradle:gradle-docker:1.2'
+    }
+}
+
+apply plugin: 'eclipse'
+apply plugin: 'java'
+apply plugin: 'docker'
+
+apply plugin: 'application'
+
+apply plugin: "org.springframework.boot"
+
+springBoot {
+    executable = true
+}
+
+jar {
+    baseName = 'auth-server'
+    version =  '3.0.1'
+}
+
+repositories { 
+	mavenCentral() 
+	jcenter()
+}
+dependencies {
+    compile files('libs/Common-3.0.1-SNAPSHOT.jar')
+    compile("org.springframework.boot:spring-boot-starter-web:${project.springBootVersion}")    
+    compile("org.springframework.boot:spring-boot-starter-data-jpa:${project.springBootVersion}")
+    compile("org.springframework.boot:spring-boot-starter-security:${project.springBootVersion}")
+    compile("org.springframework.boot:spring-boot-starter-websocket:${project.springBootVersion}")
+    compile("org.springframework.boot:spring-boot-starter-aop:${project.springBootVersion}")
+
+    compile("org.springframework.cloud:spring-cloud-starter-oauth2:${project.springCloudStarterVersion}")
+	compile("org.springframework.cloud:spring-cloud-starter-eureka:${project.springCloudVersion}")
+       
+    compile("mysql:mysql-connector-java:${project.mysqlVersion}")    
+    compile("com.google.zxing:core:${project.zxingVersion}")
+    compile("com.google.zxing:javase:${project.zxingVersion}")
+    compile("com.google.maps:google-maps-services:${project.googleMapVersion}")
+    compile("org.springframework.cloud:spring-cloud-starter-config:${project.springCloudVersion}")
+    compile("com.google.cloud.sql:mysql-socket-factory-connector-j-6:${project.googleSqlCloudVersion}") //using for connecting to sql cloud
+    compile("com.google.apis:google-api-services-storage:${project.googleStorageVersion}")
+ 	compile("com.google.apis:google-api-services-drive:${project.googleDriveVersion}") 
+ 	compile("com.google.oauth-client:google-oauth-client-jetty:${project.googleAuthClientVersion}")
+    compile("commons-io:commons-io:${project.ioCommonVersion}") 
+    //google cloud storage
+    compile("com.google.cloud:google-cloud-storage:${project.googleCloudStorageVersion}")
+    compile("com.google.guava:guava:23.2-jre")
+     
+    // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
+	compile group: 'org.apache.poi', name: 'poi-ooxml', version: '3.17'
+
+	// https://mvnrepository.com/artifact/org.springframework/spring-oxm
+	compile group: 'org.springframework', name: 'spring-oxm', version: '3.0.0.RELEASE'
+
+    testCompile group: 'junit', name: 'junit', version: '4.+'
+}
+
+group = 'ilogic'
+mainClassName = 'com.ilogic.microservices.auth.Application'
+
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+distDocker {
+    exposePort 8899
+    setEnvironment 'JAVA_OPTS', '-Dspring.profiles.active=docker'
+}
+
+docker {
+    useApi true
+    hostUrl 'http://localhost:2375'
+    baseImage = 'java:8'
+}
+
+bootRun {
+    jvmArgs = ['-Xdebug', '-Xrunjdwp:server=y,transport=dt_socket,address=4100,suspend=n','-Dspring.profiles.active=dev']
+}
+
+run {
+    jvmArgs = ['-Xdebug', '-Xrunjdwp:server=y,transport=dt_socket,address=4100,suspend=n','-Dspring.profiles.active=dev']
+}
+
+task createWrapper(type: Wrapper) {
+    gradleVersion = '3.5.1'
+}
+
+task deploy(type: Copy){
+	from('src/main/appengine')
+	into 'build/libs'
+}

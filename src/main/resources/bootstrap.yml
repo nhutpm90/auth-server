@@ -1,0 +1,88 @@
+spring:
+  profiles:
+    active: development
+  application:
+    name: auth-server
+  cloud: 
+    config: 
+      uri: http://localhost:8888 
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+  
+---
+
+domain:
+  name: alpha.ilogic.vn
+  
+spring:
+  profiles: cloud_test
+  application:
+    name: auth-server
+  cloud:
+    config:
+      uri: http://config-server.${domain.name}/ 
+ 
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:http://webservice-registry.${domain.name}/eureka/}
+
+---
+
+domain:
+  name: verify.ilogic.vn
+  
+spring:
+  profiles: cloud_beta
+  application:
+    name: auth-server
+  cloud:
+    config:
+      uri: http://config-server.${domain.name}/ 
+ 
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:http://webservice-registry.${domain.name}/eureka/}      
+           
+---
+
+domain:
+  name: ilogic.vn 
+  
+spring:
+  profiles: compute_beta
+  application:
+    name: auth-server
+  cloud: 
+    config: 
+      uri: https://${domain.name}:8888 
+
+eureka:
+  client:
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:https://${domain.name}:8761/eureka/}
+
+---
+
+domain:
+  name: alpha.ilogic.vn
+  
+spring:
+  profiles: compute_live
+  application:
+    name: auth-server
+  cloud: 
+    config: 
+      uri: https://${domain.name}:8888 
+
+eureka:
+  client:
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:https://${domain.name}:8761/eureka/}
+      

@@ -1,0 +1,237 @@
+# Defines the port where the dispatching is running 
+# We need to setup different context root for the auth server so that we can store separate
+# cookies for both the API gateway as well as the OAuth2 authorization server.
+
+server:
+  port: 8899
+#  ssl:
+#    key-store: /etc/letsencrypt/live/verify.ilogic.vn/keystore.p12
+#    key-store-password: 123456
+#    key-store-type: PKCS12
+#    key-alias: tomcat
+logging:
+  config: classpath:logback.xml
+  
+# Set the file size limit (default 1Mb). If you want to specify that files be 
+# unlimited set the multipart.maxFileSize property to -1.
+#multipart
+#  maxFileSize: 3Mb
+
+# Datasource and JPA configuration to be used for storing the OAuth authorization details
+# and token store
+spring:
+  http:
+    multipart:      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/ilogic_auth?autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+    username: root
+    password: 123456
+  jpa:
+    show-sql: true
+    hibernate:
+       ddl-auto: update
+   
+       #ddl-auto: create-drop
+#  jackson:
+#    serialization:
+#      fail-on-empty-beans: false
+
+# Facebook
+# https://developers.facebook.com/apps/1756560157700939/settings/
+security:
+  oauth2:
+    client:
+      clientId: 1756560157700939
+      clientSecret: dfac589bd7293689ad28eb45acc1d34b
+      accessTokenUri: https://graph.facebook.com/oauth/access_token
+      userAuthorizationUri: https://www.facebook.com/dialog/oauth
+      tokenName: oauth_token
+      authenticationScheme: query
+      clientAuthenticationScheme: form
+    resource:
+      id: oauth2_id
+      userInfoUri: https://graph.facebook.com/me
+management:
+  security:
+    enabled: false
+  #require-ssl: true 
+---
+
+spring:
+  profiles: cloud_test
+  datasource:
+    url: jdbc:mysql://google/ilogic_auth?cloudSqlInstance=ilogic-pro:asia-south1:ilogic-db-pro-1&socketFactory=com.google.cloud.sql.mysql.SocketFactory&autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+    username: root
+    password: ilogic123@Z
+#    url: jdbc:mysql://localhost:3306/ilogic_auth?autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+#    username: root
+#    password: 123456
+  jpa:
+    show-sql: true
+    hibernate:
+       ddl-auto: update
+       
+server:
+  port: 8080
+  
+logging:
+  config: classpath:logback.xml
+  
+security:
+  oauth2:
+    client:
+      clientId: 1756560157700939
+      clientSecret: dfac589bd7293689ad28eb45acc1d34b
+      accessTokenUri: https://graph.facebook.com/oauth/access_token
+      userAuthorizationUri: https://www.facebook.com/dialog/oauth
+      tokenName: oauth_token
+      authenticationScheme: query
+      clientAuthenticationScheme: form
+    resource:
+      id: oauth2_id
+      userInfoUri: https://graph.facebook.com/me
+                  
+---
+
+spring:
+  profiles: cloud_beta
+  datasource:
+     url: jdbc:mysql://localhost:3306/ilogic_auth?autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+     username: root
+     password: ilogic123@Z
+  jpa:
+    show-sql: true
+    hibernate:
+       ddl-auto: update
+       
+server:
+  port: 8080
+  
+logging:
+  config: classpath:logback.xml
+  
+security:
+  oauth2:
+    client:
+      clientId: 1756560157700939
+      clientSecret: dfac589bd7293689ad28eb45acc1d34b
+      accessTokenUri: https://graph.facebook.com/oauth/access_token
+      userAuthorizationUri: https://www.facebook.com/dialog/oauth
+      tokenName: oauth_token
+      authenticationScheme: query
+      clientAuthenticationScheme: form
+    resource:
+      id: oauth2_id
+      userInfoUri: https://graph.facebook.com/me
+
+---
+
+domain:
+  name: ilogic.vn
+
+server:
+  port: 8899
+
+logging:
+  config: classpath:logback.xml
+  
+# Set the file size limit (default 1Mb). If you want to specify that files be 
+# unlimited set the multipart.maxFileSize property to -1.
+#multipart
+#  maxFileSize: 3Mb
+
+# Datasource and JPA configuration to be used for storing the OAuth authorization details
+# and token store
+spring:
+  profiles: compute_beta
+  http:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/ilogic_auth?autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+    username: root
+    password: ilogic123@Z
+    tomcat:
+      initial-size: 100
+      max-wait: 35000
+      max-active: 300
+      max-idle: 250
+      min-idle: 200
+      default-auto-commit: true
+  jpa:
+    show-sql: true
+    hibernate:
+       ddl-auto: update
+       #ddl-auto: create-drop
+
+# Facebook
+# https://developers.facebook.com/apps/1756560157700939/settings/
+security:
+  oauth2:
+    client:
+      clientId: 1756560157700939
+      clientSecret: dfac589bd7293689ad28eb45acc1d34b
+      accessTokenUri: https://graph.facebook.com/oauth/access_token
+      userAuthorizationUri: https://www.facebook.com/dialog/oauth
+      tokenName: oauth_token
+      authenticationScheme: query
+      clientAuthenticationScheme: form
+    resource:
+      id: oauth2_id
+      userInfoUri: https://graph.facebook.com/me
+ 
+---
+
+domain:
+  name: alpha.ilogic.vn
+
+server:
+  port: 8899
+
+logging:
+  config: classpath:logback.xml
+  
+# Set the file size limit (default 1Mb). If you want to specify that files be 
+# unlimited set the multipart.maxFileSize property to -1.
+#multipart
+#  maxFileSize: 3Mb
+
+# Datasource and JPA configuration to be used for storing the OAuth authorization details
+# and token store
+spring:
+  profiles: compute_live
+  http:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/ilogic_auth?autoReconnect=true&useSSL=false&useUnicode=yes&characterEncoding=UTF-8
+    username: root
+    password: ilogic123@Z
+    tomcat:
+      initial-size: 100
+      max-wait: 35000
+      max-active: 300
+      max-idle: 250
+      min-idle: 200
+      default-auto-commit: true
+  jpa:
+    show-sql: true
+    hibernate:
+       ddl-auto: update
+       #ddl-auto: create-drop
+
+security:
+  oauth2:
+    client:
+      clientId: trusted-app
+      clientSecret: secret
+      accessTokenUri: https://${domain.name}:8080/auth/oauth/token
+
+
+     
